@@ -857,15 +857,15 @@ const sbNum=x=>{const n=parseFloat(sbTxt(x).replace(/[^\d.\-]/g,''));return isNa
 const sbDay=x=>(sbTxt(x).match(/\d{4}[.\-]\d{2}[.\-]\d{2}/g)||[]).map(d=>d.replace(/-/g,'.'));
 const sbSt=(k,def)=>SBX[k]||(SBX[k]={v:{...(def||{})},d:{...(def||{})},more:0});
 const sbE=x=>x===''||x==null;
-function sbF(k,cols,rows,def){const v=sbSt(k,def).v;return rows.filter(r=>cols.every((c0,i)=>{if(!c0)return true;const c=sbNorm(c0);let x=c.g(r);if(c.store){const t=sbTxt(x);x=/QR\d/.test(t)?t:t+' '+sbCode(t)}
+function sbF(k,cols,rows,def){const v=sbSt(k,def).v;return rows.filter(r=>cols.every((c0,i)=>{if(!c0)return true;const c=sbNorm(c0);let x=c.g(r);if(c.store){const t=sbTxt(x);x=/QR\d/.test(t)?t:t+' '+sbCode(t)}if(c.brandq){const t=sbTxt(x),bb=BRANDS.find(z=>z[0]===t);x=t+' '+(bb?bb[1]:'')}
  if(c.y==='t'||c.y==='sl'){const q=v[i];return sbE(q)||sbTxt(x).toLowerCase().includes(q.toLowerCase())}
  if(c.y==='s'){const q=v[i];return sbE(q)||q==='전체'||sbTxt(x)===q}
  const a=v[i+':a'],b=v[i+':b'];if(sbE(a)&&sbE(b))return true;
  if(c.y==='n'){const n=sbNum(x);if(n==null)return false;return (sbE(a)||n>=+a)&&(sbE(b)||n<=+b)}
  const ds=sbDay(x);if(!ds.length)return false;const A=sbE(a)?'':a.replace(/-/g,'.'),B=sbE(b)?'':b.replace(/-/g,'.');return (!A||ds[ds.length-1]>=A)&&(!B||ds[0]<=B)}))}
-const SBL={brands:[['브랜드명','브랜드식별코드','사용 상태'],['소속 매장 수','기본 매장 분류','수수료 정책','영업 지급 수수료율','알림톡 세트']],groups:[['소속 브랜드','그룹관명','그룹관번호'],['그룹관 매장 수','운영 기간','통합결제']],sales:[['브랜드명','매장명','결제일'],[]],orders:[['브랜드명','매장명','주문번호','호출번호','주문 일시'],['상태','주문 방식','결제 시점','결제 경로','결제수단','금액']],settle:[['브랜드명','매장명','정산 상태','정산일'],['결제일','결제 받는 곳','결제 건수','결제 금액','결제 수수료','VAT','정산 금액']],cm:[['브랜드명','매장명'],['결제 금액','수수료율','영업 지급 수수료']],billing:[['브랜드명','매장명','결제 상태','결제일'],['항목','결제 방식','금액']],popups:[['팝업명','적용 매장','상태'],[]],guests:[['브랜드명','매장명','고객 정보','최근 주문 일시'],[]],notices:[['제목','받는 곳','상태'],[]]};
+const SBL={brands:[['브랜드명','사용 상태'],['소속 매장 수','기본 매장 분류','수수료 정책','영업 지급 수수료율','알림톡 세트']],groups:[['소속 브랜드','그룹관명','그룹관번호'],['그룹관 매장 수','운영 기간','통합결제']],sales:[['브랜드명','매장명','결제일'],[]],orders:[['브랜드명','매장명','주문번호','호출번호','주문 일시'],['상태','주문 방식','결제 시점','결제 경로','결제수단','금액']],settle:[['브랜드명','매장명','정산 상태','정산일'],['결제일','결제 받는 곳','결제 건수','결제 금액','결제 수수료','VAT','정산 금액']],cm:[['브랜드명','매장명'],['결제 금액','수수료율','영업 지급 수수료']],billing:[['브랜드명','매장명','결제 상태','결제일'],['항목','결제 방식','금액']],popups:[['팝업명','적용 매장','상태'],[]],guests:[['브랜드명','매장명','고객 정보','최근 주문 일시'],[]],notices:[['제목','받는 곳','상태'],[]]};
 const SBCHEV=o=>`<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${o?'M6 15l6-6 6 6':'M6 9l6 6 6-6'}"/></svg>`;
-const sbNorm=c=>!c?c:c.l==='매장명'?{...c,y:'t',m:30,ph:'매장명 또는 매장식별코드 입력',store:1}:(/^(브랜드명|소속 브랜드)$/.test(c.l)&&c.y==='s')?{...c,y:'sl',ph:'브랜드명 검색'}:c;
+const sbNorm=c=>!c?c:(c.l==='브랜드명'&&c.y==='t')?{...c,m:30,ph:'브랜드명 또는 브랜드식별코드 입력',brandq:1}:c.l==='매장명'?{...c,y:'t',m:30,ph:'매장명 또는 매장식별코드 입력',store:1}:(/^(브랜드명|소속 브랜드)$/.test(c.l)&&c.y==='s')?{...c,y:'sl',ph:'브랜드명 검색'}:c;
 const sbCode=n=>{const x=STORES.find(s=>s.n===n);return x?x.c:''};
 function sbBox(k,pg,cols,rows,def,pn){const st=sbSt(k,def),v=st.v,C=cols.map((c,i)=>[c,i]).filter(([c])=>c&&!(scope==='brand'&&/^(브랜드|브랜드명|소속 브랜드)$/.test(c.l))),L=SBL[k],by=l=>C.find(([c])=>c.l===l),B=L?L[0].map(by).filter(Boolean):C.slice(0,3),D=L?L[1].map(by).filter(Boolean):C.slice(3),fid=i=>`sb_${k}_${i}`;
  const f=([c0,i])=>{const c=sbNorm(c0),id=fid(i),lb=`<label for="${id}">${c.l}</label>`;
